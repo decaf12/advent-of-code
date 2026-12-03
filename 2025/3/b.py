@@ -16,9 +16,7 @@ def uniq(nums: List[int]):
 def b(filename: str):
     res = 0
     with open(filename) as file:
-        while line := file.readline():
-            if line[-1] == '\n':
-                line = line[:-1]
+        while line := file.readline().rstrip():
             line = [int(digit) for digit in line]
             subtotal = uniq(line)
             res += subtotal
