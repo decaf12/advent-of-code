@@ -28,8 +28,6 @@ def a(filename: str):
     stack = deque(coord_lookup)
     while stack:
         curr_node = stack.pop()
-        if (type(curr_node) != str):
-            print('test')
         curr_x, curr_y = coord_lookup[curr_node]
         for next_node, dx, dy in graph[curr_node]:
             if next_node in coord_lookup:

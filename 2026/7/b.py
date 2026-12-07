@@ -2,6 +2,7 @@ from collections import Counter, defaultdict, deque
 from functools import reduce
 from itertools import chain, combinations, pairwise, product
 from math import ceil, inf
+from pickletools import stackslice
 from typing import Dict, List, Set, Tuple
 
 def b(filename: str):
@@ -28,8 +29,6 @@ def b(filename: str):
     stack = deque(coord_lookup)
     while stack:
         curr_node = stack.pop()
-        if (type(curr_node) != str):
-            print('test')
         curr_x, curr_y = coord_lookup[curr_node]
         for next_node, dx, dy in graph[curr_node]:
             if next_node in coord_lookup:
@@ -51,22 +50,39 @@ def b(filename: str):
             coord_lookup[middle_node] = middle_x, middle_y
             stack.append(middle_node)
 
-    line_lookup = defaultdict(set)
-    for (x1, y1), (x2, y2) in combinations(coord_lookup.values(), 2):
-        dx, dy = x2 - x1, y2 - y1
-        slope = dy / dx if dx else inf
-        intercept = y1 - slope * x1 if dx else x1
-        line = line_lookup[(slope, intercept)]
-        line.add((x1, y1))
-        line.add((x2, y2))
-    for key, vals in list(line_lookup.items()):
-        if len(vals) < 3:
-            line_lookup.pop(key)
-    for (slope1, intercept1), (slope2, intercept2) in combinations(line_lookup, 2):
-        middle1 = sorted(line_lookup[(slope1, intercept1)])[1]
-        middle2 = sorted(line_lookup[(slope2, intercept2)])[1]
-        if middle1 == middle2:
-            print(middle1)
+        for (node1, node2), middle_node in middle_node_lookup.items():
+            if curr_node != middle_node:
+                continue
+            if (node1 in coord_lookup) == (node2 in coord_lookup):
+                continue
+            if node1 in coord_lookup:
+                end1, end2 = node1, node2
+            else:
+                end1, end2 = node2, node1
+            x1, y1 = coord_lookup[end1]
+            x_middle, y_middle = curr_x, curr_y
+            dx, dy = x1 - x_middle, y1 - y_middle
+            x2, y2 = x_middle - dx, y_middle - dy
+            coord_lookup[end2] = x2, y2
+            stack.append(end2)
+
+    component = {'X'}
+    stack = deque(['X'])
+    while stack:
+        curr_node = stack.pop()
+        for next_node, _, _ in graph[curr_node]:
+            if not next_node in component:
+                component.add(next_node)
+                stack.append(next_node)
+        for (node1, node2), middle in middle_node_lookup.items():
+            if node1 not in coord_lookup and node2 not in coord_lookup:
+                print(node1)
+            for next_node in (node1, node2, middle):
+                if not next_node in component:
+                    component.add(next_node)
+                    stack.append(next_node)
+
+    return [node for node in component if node not in coord_lookup]
 
 # print(b('./example.txt'))
 print(b('./input.txt'))
